@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Haliza's Birthday 💖</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+</head>
+<body>
+
+    <div id="screen-lock" class="screen active">
+        <div class="glass-panel text-center">
+            <h1 class="title-font">Security Check! 🛑</h1>
+            <p class="desc-font">Buktikan rasa cintamu.<br>Tahan tombol di bawah sampai bar cintanya penuh ya!</p>
+            
+            <div class="progress-container">
+                <div id="progress-bar" class="progress-fill"></div>
+                <span id="progress-text">0%</span>
+            </div>
+
+            <button id="hold-btn" class="modern-btn pulse-anim">Tahan Aku! 💖</button>
+        </div>
+    </div>
+
+    <div id="screen-gallery" class="screen">
+        <h1 class="title-font text-white glow-text">Yeayy Berhasil! Happy Birthday 🎉</h1>
+        <p class="desc-font text-white">Coba klik foto-foto di bawah ini deh... kamu masih inget ga ya, sama foto - foto ini.</p>
+        
+        <div class="polaroid-container">
+            <div class="polaroid" style="--rot: -10deg;">
+                <div class="polaroid-inner">
+                    <div class="polaroid-front">
+                        <img src="foto1.jpeg" alt="Foto 1">
+                        <p class="caption">Coba balik aku 👆</p>
+                    </div>
+                    <div class="polaroid-back">
+                        <h3>Haii Cantik! 😍</h3>
+                        <p>Ini adalah foto pertama kali kamu kirim ke aku untuk aku simpen... dan yupp kamuu cantikk bangett tau.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="polaroid" style="--rot: 5deg;">
+                <div class="polaroid-inner">
+                    <div class="polaroid-front">
+                        <img src="foto2.jpeg" alt="Foto 2">
+                        <p class="caption">Klik aku juga 👆</p>
+                    </div>
+                    <div class="polaroid-back">
+                        <h3>Gemes Banget! 🤏</h3>
+                        <p>Kalo ini foto yang kamu kasih ke aku waktu lebaran kemarin.. Lucuu dan menggemaskan.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="polaroid" style="--rot: -5deg;">
+                <div class="polaroid-inner">
+                    <div class="polaroid-front">
+                        <img src="foto3.jpeg" alt="Foto 3">
+                        <p class="caption">Jangan lupa klik 👆</p>
+                    </div>
+                    <div class="polaroid-back">
+                        <h3>My Sunflower ❤️</h3>
+                        <p>Dan yang terakhir ini foto kamu lagi kuliahh, kamu itu cantiknya everytime, everyday, everywhere dan Gak ada yang bisa gantiin posisi kamu di hati aku.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <button class="modern-btn bounce-anim mt-20" onclick="openLetter()">Buka Surat Spesial 💌</button>
+    </div>
+
+    <div id="letter-modal" class="modal">
+        <div class="modal-content glass-panel">
+            <h2 class="title-font pink-text">Happy Birthday, Haliza! 🎂✨</h2>
+            <div class="scrollable-text">
+                <p id="typewriter"></p>
+            </div>
+            <button class="modern-btn mt-20" onclick="closeLetter()">Peluk Online 🤗</button>
+        </div>
+    </div>
+
+    <audio id="bg-music" src="Rumah_Yang_Teduh.mp3" loop></audio>
+    <script src="script.js"></script>
+</body>
+</html>
