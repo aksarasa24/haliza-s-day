@@ -21,13 +21,23 @@ let pressTimer;
 let progress = 0;
 let isPressing = false;
 
+// Mencegah menu pop-up (copy/paste/save) muncul saat tombol ditahan di HP
+holdBtn.addEventListener('contextmenu', (e) => e.preventDefault());
+
 function startPressing(e) {
-    e.preventDefault(); // Mencegah scroll di HP saat nahan tombol
+    // Mencegah scroll atau zoom saat jari menahan layar
+    if (e.cancelable) e.preventDefault(); 
+    
+    // Mencegah eksekusi ganda jika touch dan mouse terdeteksi bersamaan
+    if (isPressing) return; 
+
     isPressing = true;
     holdBtn.style.transform = 'scale(0.95)'; // Efek tombol ditekan
     
-    // Mainkan musik saat layar pertama kali disentuh
-    if(audio.paused) audio.play();
+    // Mainkan musik saat layar pertama kali disentuh (Aman untuk kebijakan Mobile)
+    if (audio && audio.paused) {
+        audio.play().catch(err => console.log("Lagu autoplay ditahan browser HP, menunggu interaksi lebih lanjut."));
+    }
 
     pressTimer = setInterval(() => {
         if (progress < 100) {
@@ -41,12 +51,14 @@ function startPressing(e) {
     }, 50); // Tiap 50 milidetik
 }
 
-function stopPressing() {
+function stopPressing(e) {
+    if (e && e.cancelable) e.preventDefault();
+    
     isPressing = false;
     clearInterval(pressTimer);
     holdBtn.style.transform = 'scale(1)';
     
-    // Kalau dilepas sebelum 100%, energinya turun lagi (makin gemes!)
+    // Kalau dilepas sebelum 100%, energinya turun lagi
     const drainTimer = setInterval(() => {
         if (!isPressing && progress > 0) {
             progress -= 1;
@@ -58,18 +70,25 @@ function stopPressing() {
     }, 20);
 }
 
-// Support untuk Mouse dan Layar Sentuh (HP)
+// Support untuk Mouse (Laptop/PC)
 holdBtn.addEventListener('mousedown', startPressing);
 holdBtn.addEventListener('mouseup', stopPressing);
 holdBtn.addEventListener('mouseleave', stopPressing);
 
-holdBtn.addEventListener('touchstart', startPressing);
-holdBtn.addEventListener('touchend', stopPressing);
+// Support Penuh untuk Layar Sentuh (HP) - {passive: false} penting untuk mobile!
+holdBtn.addEventListener('touchstart', startPressing, { passive: false });
+holdBtn.addEventListener('touchend', stopPressing, { passive: false });
+holdBtn.addEventListener('touchcancel', stopPressing, { passive: false });
 
 // --- LOGIKA PINDAH LAYAR ---
 function unlockSuccess() {
+    // Cegah tombol bisa ditekan lagi setelah 100%
+    holdBtn.style.pointerEvents = 'none'; 
+    
     // Ledakan Confetti saat berhasil
-    confetti({ particleCount: 150, spread: 80, origin: { y: 0.6 } });
+    if (typeof confetti === 'function') {
+        confetti({ particleCount: 150, spread: 80, origin: { y: 0.6 } });
+    }
     
     document.getElementById('screen-lock').classList.remove('active');
     setTimeout(() => {
@@ -105,7 +124,12 @@ function openLetter() {
 
 function type() {
     if (typeIdx < finalMessage.length) {
-        typeWriterEl.innerHTML += finalMessage.charAt(typeIdx);
+        // Deteksi baris baru (enter) agar di HP rapi
+        if (finalMessage.charAt(typeIdx) === '\n') {
+            typeWriterEl.innerHTML += '<br>';
+        } else {
+            typeWriterEl.innerHTML += finalMessage.charAt(typeIdx);
+        }
         typeIdx++;
         
         // Auto scroll ke bawah di dalam kotak surat
@@ -117,14 +141,16 @@ function type() {
 }
 
 function closeLetter() {
-    // Kalau mau tutup suratnya (bisa dikosongin aja atau ganti lagunya)
     modal.classList.remove('show');
 }
 
 // --- EFEK HUJAN KELOPAK BUNGA ---
 function firePetals() {
+    if (typeof confetti !== 'function') return;
+    
     var duration = 10 * 1000;
     var animationEnd = Date.now() + duration;
+    // Sesuaikan untuk layar HP
     var defaults = { startVelocity: 20, spread: 360, ticks: 60, zIndex: 1000, colors: ['#ff9a9e', '#fecfef', '#ffffff'] };
 
     function randomInRange(min, max) { return Math.random() * (max - min) + min; }
@@ -134,7 +160,9 @@ function firePetals() {
         if (timeLeft <= 0) { return clearInterval(interval); }
         var particleCount = 40 * (timeLeft / duration);
         confetti(Object.assign({}, defaults, { 
-            particleCount, origin: { x: randomInRange(0.1, 0.9), y: Math.random() - 0.2 }, shapes: ['circle']
+            particleCount, 
+            origin: { x: randomInRange(0.1, 0.9), y: Math.random() - 0.2 }, 
+            shapes: ['circle']
         }));
     }, 250);
 }
